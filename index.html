@@ -10,158 +10,295 @@
 <meta name="theme-color" content="#06b04f" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#063d20" media="(prefers-color-scheme:dark)">
 <title>文字AAメーカー</title>
-<meta name="claude:search" content="入力した文字や絵文字を、9色の絵文字の四角やブロック記号のアスキーアートに変換するツール。サイズ、太さ、並べ方、使う絵文字を選び、マスをタップして手直しし、コピーしてLINEなどに貼れる。緑の背景に白いパネルの操作画面とプレビュー。AAジェネレーター、絵文字アート作成。">
+<meta name="claude:search" content="入力した文字や絵文字を、9色の四角い絵文字を並べた14マスのアスキーアートに変えるLINE用ツール。作ると完成画面に切り替わり、コピーや1マスずつの手直しができ、今まで作ったものも一覧から見てコピーできる。緑の背景にドット絵、画面が変わるたびに違うマス目のアニメが出る。AAジェネレーター、絵文字アート作成。">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#06b04f,#063d20);--card:light-dark(#fff,#10231a);--ink:light-dark(#10231a,#eefaf2);--line:light-dark(#b9c9c0,#3d5a4a);--on:light-dark(#10231a,#eefaf2);--onx:light-dark(#fff,#10231a);--hot:#ffe14a}
+:root{color-scheme:light dark;--bg:light-dark(#06b04f,#063d20);--card:light-dark(#fff,#10231a);--ink:light-dark(#10231a,#eefaf2);--on:light-dark(#062b15,#fff);--line:light-dark(#b9c9c0,#3d5a4a);--hot:#ffe14a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html{background:var(--bg)}body{margin:0;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
-main{max-width:1040px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:grid;gap:16px}
-h1{margin:0;color:light-dark(#062b15,#fff);font-size:32px;line-height:1.1;font-weight:800}
-button,input,select{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 12px}
-button{touch-action:manipulation;cursor:pointer;font-weight:700}
+html{background:var(--bg)}
+body{margin:0;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+main{max-width:600px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+h1,h2{margin:0;color:var(--on);line-height:1.15;font-weight:800;overflow-wrap:anywhere}h1{font-size:32px}h2{font-size:22px}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+button{font-weight:700;cursor:pointer;touch-action:manipulation;transition:transform .12s}button:active{transform:scale(.95)}button:disabled{opacity:.45}
+.go{width:100%;min-height:60px;background:var(--hot);border-color:var(--hot);color:#10231a;font-size:20px}
+.card{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:14px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}label+*{width:100%}
+canvas{display:block;max-width:100%}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-section{background:var(--card);border-radius:18px;padding:16px;align-self:start}
-@media(min-width:760px){main{grid-template-columns:340px minmax(0,1fr)}h1{grid-column:1/-1}}
-label,legend{font-size:14px;font-weight:700;display:block;padding:0;margin-bottom:4px}
-.f{display:grid;gap:14px}.f input,.f select{width:100%}
-fieldset{border:0;margin:0;padding:0}
-.seg{display:flex;gap:6px}.seg button{flex:1;padding:8px 4px}
-.seg [aria-pressed=true]{background:var(--on);color:var(--onx);border-color:var(--on)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-input[type=range]{padding:0;border:0;accent-color:#06b04f}
-</style></head><body><main>
-<h1>文字AAメーカー</h1>
-<section class="f">
-<div><label for="txt">文字・絵文字(20個まで)</label><input id="txt" maxlength="120" value="😂やりますねー" autocomplete="off"></div>
-<fieldset><legend>使う場所</legend><div class="seg" id="mode"><button data-v="emoji">LINE用(絵文字)</button><button data-v="block">等幅フォント用</button></div></fieldset>
-<div id="emo" class="f">
-<div><label for="pre">文字の色と背景</label><select id="pre"><option>⬛ ⬜</option><option>⬜ ⬛</option><option>🟩 ⬜</option><option>🟥 ⬜</option><option>🟦 ⬜</option><option>🟨 ⬛</option><option>🟧 ⬜</option><option>🟪 ⬜</option><option>🟫 ⬜</option><option>🟩 ⬛</option><option>🟥 ⬛</option><option value="虹 ⬜">虹色(1文字ずつ色を変える) ⬜</option><option value="虹 ⬛">虹色(1文字ずつ色を変える) ⬛</option><option>🔥 ⬛</option><option>💩 ⬜</option><option value="">自分で決める</option></select></div>
-<div class="two" id="own" hidden><div><label for="a">文字の部分</label><input id="a" value="😂"></div><div><label for="b">背景</label><input id="b" value="⬜"></div></div>
-</div>
-<fieldset><legend>並べ方</legend><div class="seg" id="per"><button data-v="1">縦</button><button data-v="2">2文字ずつ</button><button data-v="99">横一列</button></div></fieldset>
-<div><label for="size">1文字のサイズ:<span id="sv"></span>マス</label><input id="size" type="range" min="8" max="24" value="12"></div>
-<div><label for="thr">線の太さ</label><input id="thr" type="range" min="1" max="9" value="5"></div>
-<div><label for="font">書体</label><select id="font"><option value="g">ゴシック</option><option value="m">明朝</option></select></div>
-</section>
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#sp{position:fixed;inset:0;z-index:9;background:#06b04f;animation:bye 0s 4s forwards}#sp canvas{display:block;width:100%;height:100%}
+@keyframes bye{to{visibility:hidden}}
+#tr{position:fixed;inset:0;width:100%;height:100%;max-width:none;z-index:8}
+</style></head><body>
+<div id="sp" aria-hidden="true"><canvas></canvas></div>
+<script>{
+// 起動画面: マスが集まって「AA」になり、中央からめくれてアプリが出る
+const sp=document.getElementById('sp'),cv=sp.firstChild,x=cv.getContext('2d'),L=['01110','10001','10001','11111','10001','10001','10001'],
+ PC=['#f44336','#ff9800','#fdd835','#8bd45c','#4aa3ff','#b06ae0','#fff'];
+function paint(x,W,H,t){
+ const c=Math.max(W/15,Math.min(W/15,40)),n=Math.ceil(W/c/2)*2+1,m=Math.ceil(H/c/2)*2+1,ox=(W-n*c)/2,oy=(H-m*c)/2,mx=(n-1)/2,my=(m-1)/2;
+ x.clearRect(0,0,W,H);
+ for(let r=0;r<m;r++)for(let q=0;q<n;q++){
+  const a=q-mx+5,b=r-my+3,on=b>=0&&b<7&&(a>=0&&a<5?L[b][a]==='1'&&1:a>5&&a<11?L[b][a-6]==='1'&&2:0);
+  const out=Math.min(1,Math.max(0,(t-1050-Math.hypot(q-mx,r-my)*26)/260)),X=ox+q*c,Y=oy+r*c;
+  if(out>=1)continue;
+  const s=1-out;x.fillStyle='#06b04f';x.fillRect(X+c*(1-s)/2-.5,Y+c*(1-s)/2-.5,c*s+1,c*s+1);
+  let col='#1fbf64',z=.86;
+  if(on){const k=(t-60-((q*37+r*61)%17)*28)/240;if(k>0){z=.86*Math.min(1,k)*(k<1?1+.35*Math.sin(k*Math.PI):1);col=k<1.5?PC[(q*5+r*3+Math.floor(k*4))%7]:on===1?'#fff':'#ffe14a'}}
+  const w=c*z*s;x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(X+(c-w)/2,Y+(c-w)/2,w,w,w*.18):x.rect(X+(c-w)/2,Y+(c-w)/2,w,w);x.fill()}}
+let done=0;const end=()=>{done=1;sp.remove()};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches||window.claude?.hot?.data)end();
+else{try{const W=innerWidth,H=innerHeight,d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;x.scale(d,d);
+ let t0,skip=0;sp.onpointerdown=()=>{skip=1};
+ const f=n=>{if(done)return;t0??=n;let t=n-t0;if(skip&&t<1050){t0=n-1050;t=1050}paint(x,W,H,t);if(t>1050)sp.style.pointerEvents='none';sp.style.background=t>40?'none':'';t<1400+Math.hypot(W,H)/2/(W/15)*26?requestAnimationFrame(f):end()};
+ requestAnimationFrame(f);setTimeout(end,3500)}catch{end()}}
+// iPhoneでホーム画面から開いた瞬間の白い画面を、同じ緑のマス目にする
+if(navigator.standalone===false)addEventListener('load',()=>{try{const w=screen.width,h=screen.height,d=devicePixelRatio,c=document.createElement('canvas');c.width=w*d;c.height=h*d;const y=c.getContext('2d');y.scale(d,d);paint(y,w,h,0);
+ const l=document.createElement('link');l.rel='apple-touch-startup-image';l.media=`(device-width:${w}px) and (device-height:${h}px) and (-webkit-device-pixel-ratio:${d}) and (orientation:portrait)`;l.href=c.toDataURL('image/png');document.head.append(l)}catch{}});
+}</script>
+<main>
 <style>
-#wrap{overflow:auto;max-height:65vh;border:1px solid var(--line);border-radius:12px;padding:10px}
-#cv{display:block;margin:auto;touch-action:manipulation;cursor:pointer}
-#info{margin:10px 0;font-size:14px}#warn{font-weight:700}
-#copy{width:100%;background:var(--hot);color:#10231a;border-color:var(--hot);min-height:52px}
-#parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-#out{width:100%;height:120px;margin-top:10px;font:12px/1.2 monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;white-space:pre;overflow:auto}
-.row{display:flex;gap:8px;margin-bottom:10px}
-#br{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#br button{min-width:44px;padding:4px 8px;font-size:18px}#br button:nth-child(-n+2){font-size:14px}
-#br [aria-pressed=true]{outline:3px solid var(--on);outline-offset:1px}
+#home{display:grid;gap:18px}#live{margin:auto;width:min(66vw,300px,38vh);border-radius:14px}
+#txt{font-size:22px;min-height:58px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
-<section>
-<div class="row"><button id="undo">1つ戻す</button><button id="reset">手直しを消す</button></div>
-<div id="br" role="group" aria-label="タップで塗る色"></div>
-<div id="wrap"><canvas id="cv" aria-label="AAのプレビュー"></canvas></div>
-<p id="info">色を選んでマスをタップすると塗れます。同じ色をもう一度タップで消えます。<span id="n"></span> <span id="warn"></span></p>
-<button id="copy">全部コピー</button>
-<div id="parts"></div>
-<label for="out" style="margin-top:14px">コピーされる文字</label><textarea id="out" readonly></textarea>
+<form id="home">
+<h1>文字AAメーカー</h1>
+<canvas id="live" role="img" aria-label="入れた文字の見本"></canvas>
+<div class="card">
+<div><label for="txt">文字・絵文字(20個まで)</label><input id="txt" maxlength="120" value="😂やりますねー" autocomplete="off" enterkeyhint="done"></div>
+<div class="two"><div><label for="pre">文字の色と背景</label><select id="pre"><option>⬛ ⬜</option><option>⬜ ⬛</option><option>🟥 ⬜</option><option>🟧 ⬜</option><option>🟨 ⬛</option><option>🟩 ⬜</option><option>🟦 ⬜</option><option>🟪 ⬜</option><option>🟫 ⬜</option><option>🟩 ⬛</option><option>🟥 ⬛</option><option value="虹 ⬜">虹色 ⬜</option><option value="虹 ⬛">虹色 ⬛</option><option>🔥 ⬛</option><option>💩 ⬜</option><option value="">自分で決める</option></select></div>
+<div><label for="font">書体</label><select id="font"><option value="g">ゴシック</option><option value="m">明朝</option></select></div></div>
+<div class="two" id="own" hidden><div><label for="a">文字の部分</label><input id="a" value="😂"></div><div><label for="b">背景</label><input id="b" value="⬜"></div></div>
+<button class="go" id="make">作る</button>
+</div>
+</form>
+<style>
+#done{display:grid;gap:16px}#top{display:flex;gap:12px;align-items:center}#top button{flex:none}
+#roll{max-height:56vh;overflow-y:auto;border-radius:8px}#art{margin:auto;border-radius:8px}
+.note{margin:0;font-size:14px}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}summary::before{content:"＋";margin-right:8px}[open]>summary::before{content:"−"}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips button{min-width:44px;padding:4px 8px;font-size:18px}
+[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+#big{margin:0 auto 12px;cursor:pointer;touch-action:manipulation;border-radius:8px}.row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1}
+#past{margin-top:24px}#old{background:var(--card);border-radius:20px;padding:4px 14px;margin-top:10px}
+#old div{display:flex;gap:8px;align-items:center;padding:10px 0}#old div+div{border-top:1px solid var(--line)}
+#old span{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#old button{flex:none;padding:8px 10px;font-size:15px}
+#old .cp{background:var(--hot);border-color:var(--hot);color:#10231a;width:76px}
+</style>
+<section id="done" hidden>
+<div id="top"><button id="back">戻る</button><h2 id="name"></h2></div>
+<div class="card">
+<div id="roll" tabindex="0" aria-label="完成したAA"><canvas id="art" role="img"></canvas></div>
+<button class="go" id="copy">コピー</button>
+<p class="note" id="note"></p>
+<details id="ed"><summary>1文字ずつコピー・手直し</summary>
+<div class="chips" id="pick"></div>
+<canvas id="big" aria-label="手直しするマス目"></canvas>
+<div class="chips" id="br" role="group" aria-label="塗る色"></div>
+<div class="row"><button id="one">この字をコピー</button><button id="undo">1つ戻す</button></div>
+<p class="note" style="margin-top:10px">色を選んでマスをタップすると塗れます。同じ色をもう一度タップすると消えます。</p>
+</details>
+</div>
 </section>
+<section id="past" hidden><h2>今まで作ったもの</h2><div id="old"></div></section>
 </main>
 <script>{
-const $=i=>document.getElementById(i),ids=['txt','pre','a','b','size','thr','font'];
-let s={mode:'emoji',per:'1'},G=[],undo=[];
+const $=i=>document.getElementById(i),N=14,MAX=60;
 // マスの値: 0背景 1文字色 2〜10は9色 11は白い絵文字のふち
 const PAL=['🟥','🟧','🟨','🟩','🟦','🟪','🟫','⬛','⬜'],RAIN=['🟥','🟧','🟨','🟩','🟦','🟪'],BLACK=9,WHITE=10,EDGE=11;
-let brush=1;
+const HEX={'🟥':'#f44336','🟧':'#ff9800','🟨':'#fdd02f','🟩':'#6cbf45','🟦':'#2a86e0','🟪':'#a24fc0','🟫':'#a5694f','⬛':'#3a3d3b','⬜':'#e3e8e5'};
 const split=t=>self.Intl?.Segmenter?[...new Intl.Segmenter('ja',{granularity:'grapheme'}).segment(t)].map(x=>x.segment):[...t];
-const chars=()=>split($('txt').value).filter(c=>c.trim()).slice(0,20);
+const chars=t=>split(t).filter(c=>c.trim()).slice(0,20);
 const isEmoji=c=>/\p{Emoji_Presentation}|\uFE0F|\p{Regional_Indicator}|\u20E3/u.test(c);
-const sym=(v,i)=>{const[A,B]=pair();return !v?B:v===1?(A==='虹'?RAIN[i%6]:A):v===EDGE?(B==='⬜'?'⬛':'⬜'):PAL[v-2]};
+const sym=(v,i,[A,B])=>!v?B:v===1?(A==='虹'?RAIN[i%6]:A):v===EDGE?(B==='⬜'?'⬛':'⬜'):PAL[v-2];
 function lab(r,g,b){[r,g,b]=[r,g,b].map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);
  const l=Math.cbrt(.4122*r+.5363*g+.0815*b),m=Math.cbrt(.2119*r+.6807*g+.1074*b),s=Math.cbrt(.0883*r+.2817*g+.63*b);
- const a=1.978*l-2.4286*m+.4506*s,q=.026*l+.7828*m-.8087*s;return[.2105*l+.7936*m-.0041*s,Math.hypot(a,q),Math.atan2(q,a)*180/Math.PI]}
-const REF=[[244,67,54],[245,146,30],[253,216,53],[92,190,72],[50,140,240],[165,95,220],[141,90,66]].map(c=>lab(...c)),memo={};
-// 色みで近い色を選ぶ(明るいピンクや肌色が白に化けないように)
-function near(r,g,b){const key=(r>>3)<<10|(g>>3)<<5|b>>3;if(memo[key])return memo[key];
- const[L,C,H]=lab(r,g,b);let z;
- if(L<.33||C<.035)z=L<.58?BLACK:WHITE;
- else if(H>5&&H<80&&L<.6&&C<.15)z=8;
- else{let best=1e9;REF.forEach((q,i)=>{const d=Math.abs((H-q[2]+540)%360-180),e=(d/40)**2+((L-q[0])/.3)**2*.5;if(e<best){best=e;z=i+2}})}
- return memo[key]=z}
-function emoji(c,n){
- const S=200,v=document.createElement('canvas');v.width=v.height=S*2;
- const x=v.getContext('2d',{willReadFrequently:true});x.font=S+'px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(c,S,S);
- const d=x.getImageData(0,0,S*2,S*2).data;let l=S*2,t=S*2,r=-1,b=-1;
- for(let y=0;y<S*2;y++)for(let q=0;q<S*2;q++)if(d[(y*S*2+q)*4+3]>60){l=Math.min(l,q);r=Math.max(r,q);t=Math.min(t,y);b=Math.max(b,y)}
+ return[.2105*l+.7936*m-.0041*s,1.978*l-2.4286*m+.4506*s,.026*l+.7828*m-.8087*s]}
+const polar=([L,a,b])=>[L,Math.hypot(a,b),Math.atan2(b,a)*180/Math.PI];
+const REF=[[244,67,54],[245,146,30],[253,216,53],[92,190,72],[50,140,240],[165,95,220],[141,90,66]].map(c=>polar(lab(...c)));
+// まとまりの平均色を9色のどれかに決める
+function near(c){const[L,C,H]=polar(c);
+ if(L<.4&&C<.09||L<.27)return BLACK;
+ if(C<(H>60&&H<115?.04:.028))return L<.62?BLACK:WHITE;
+ if(H>-30&&H<8&&L>.5)return 2;
+ if(H>71&&H<112&&L>.72)return 4;
+ if(H>5&&H<85&&L<.62&&C<.135)return 8;
+ let z,best=1e9;REF.forEach((q,i)=>{if(i===6&&L>.66)return;const d=Math.abs((H-q[2]+540)%360-180),e=(d/40)**2+((L-q[0])/.3)**2*.5;if(e<best){best=e;z=i+2}});return z}
+// d:RGBA画像(W×W) → n×nマス
+function pixelate(d,W,n){
+ let l=W,t=W,r=-1,b=-1;
+ for(let y=0;y<W;y++)for(let q=0;q<W;q++)if(d[(y*W+q)*4+3]>100){l=Math.min(l,q);r=Math.max(r,q);t=Math.min(t,y);b=Math.max(b,y)}
  const g=Array.from({length:n},()=>Array(n).fill(0));if(r<0)return g;
- const m=Math.max(r-l,b-t)+1,ox=(l+r+1-m)/2,oy=(t+b+1-m)/2,k=8;
- for(let y=0;y<n;y++)for(let q=0;q<n;q++){const vote=Array(12).fill(0);let sum=0;
-  for(let i=0;i<k;i++)for(let j=0;j<k;j++){const px=Math.floor(ox+(q+(j+.5)/k)*m/n),py=Math.floor(oy+(y+(i+.5)/k)*m/n);
-   if(px<0||py<0||px>=S*2||py>=S*2)continue;const o=(py*S*2+px)*4;if(d[o+3]<128)continue;const z=near(d[o],d[o+1],d[o+2]);sum++;vote[z]+=z===BLACK?1.5:1}
-  if(sum>=k*k*.45)g[y][q]=vote.indexOf(Math.max(...vote))}
- return g.map((w,y)=>w.map((z,q)=>z===WHITE&&[[0,1],[1,0],[0,-1],[-1,0]].some(([i,j])=>!g[y+i]?.[q+j])?EDGE:z))}
-// 等幅用は色がないので、輪郭と黒い部分だけ残す
-const ink=(g,r,q)=>{const v=g[r]?.[q]||0;return v===1||v===BLACK||v===EDGE||(v>1&&v!==WHITE&&[[0,1],[1,0],[0,-1],[-1,0]].some(([i,j])=>!g[r+i]?.[q+j]))?1:0};
-const save=()=>{const o={...s};ids.forEach(i=>o[i]=$(i).value);return o};
-const load=o=>{if(!o)return;ids.forEach(i=>{if(typeof o[i]==='string')$(i).value=o[i]});if(o.mode)s.mode=o.mode;if(o.per)s.per=o.per};
-// 1文字を大きく描き、マスごとの塗り面積で判定
-function glyph(c,n){
- if(isEmoji(c))return emoji(c,n);
- const k=8,N=n*k,v=document.createElement('canvas');v.width=v.height=N;
- const x=v.getContext('2d',{willReadFrequently:true});
- x.font=`${$('font').value==='m'?'700':'500'} ${N*.96}px ${$('font').value==='m'?'"Hiragino Mincho ProN","Noto Serif JP",serif':'"Hiragino Sans","Noto Sans JP",sans-serif'}`;
- x.textAlign='center';x.textBaseline='middle';x.fillText(c,N/2,N/2+N*.03,N);
- const d=x.getImageData(0,0,N,N).data,t=(.75-$('thr').value*.065)*k*k*255,g=[];
- for(let r=0;r<n;r++){g.push([]);for(let q=0;q<n;q++){let a=0;for(let i=0;i<k;i++)for(let j=0;j<k;j++)a+=d[((r*k+i)*N+q*k+j)*4+3];g[r].push(a>t?1:0)}}
- return g}
-function rows(){const p=+s.per,o=[];for(let i=0;i<G.length;i+=p)o.push(G.slice(i,i+p).map((g,j)=>i+j));return o}
-const pair=()=>$('pre').value?$('pre').value.split(' '):[$('a').value||'⬛',$('b').value||'⬜'];
-function text(list){
- const n=+$('size').value,[,B]=pair(),o=[];
- if(s.mode==='emoji'){for(let r=0;r<n;r++)o.push(list.map(i=>G[i][r].map(v=>sym(v,i)).join('')).join(B))}
- else for(let r=0;r<n;r+=2)o.push(list.map(i=>G[i][r].map((v,q)=>' ▀▄█'[ink(G[i],r,q)+2*ink(G[i],r+1,q)]).join('')).join(' ').trimEnd());
- return o.join('\n')}
-const sep=()=>s.mode==='emoji'?'\n'+pair()[1].repeat(+$('size').value*Math.min(+s.per,G.length)+Math.min(+s.per,G.length)-1)+'\n':'\n\n';
-let geo;
-function draw(){
- const n=+$('size').value,R=rows(),cols=Math.max(1,...R.map(r=>r.length*(n+1)-1)),h=Math.max(1,R.length*(n+1)-1);
- const c=Math.max(8,Math.min(22,Math.floor(($('wrap').clientWidth-24)/cols))),dp=devicePixelRatio||1,v=$('cv');
- const dd=Math.min(dp,4000/(Math.max(cols,h)*c));
- v.width=cols*c*dd;v.height=h*c*dd;v.style.width=cols*c+'px';v.style.height=h*c+'px';
- const x=v.getContext('2d'),[,B]=pair(),st=getComputedStyle(document.body).color;x.scale(dd,dd);
- x.font=c*.8+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=st;
- for(let y=0;y<h;y++)for(let q=0;q<cols;q++){
-  const r=Math.floor(y/(n+1)),g=Math.floor(q/(n+1)),i=R[r]?.[g],on=i!==undefined&&(s.mode==='emoji'?G[i][y%(n+1)]?.[q%(n+1)]:ink(G[i],y%(n+1),q%(n+1)));
-  if(s.mode==='emoji')x.fillText(on?sym(on,i):B,q*c+c/2,y*c+c/2+c*.05);
-  else{x.globalAlpha=on?1:.09;x.fillRect(q*c+.5,y*c+.5,c-1,c-1);x.globalAlpha=1}}
- geo={c,n,R};
- $('out').value=R.map(text).join(sep());
- const w=cols;$('n').textContent=G.length?`横${w}マス。`:'文字を入れてください。';
- $('warn').textContent=s.mode==='emoji'&&w>13?'LINEのスマホ画面では折り返して崩れるかも。縦並びか小さいサイズがおすすめ。':'';
- $('parts').innerHTML=R.length>1?R.map((r,i)=>`<button data-i="${i}"></button>`).join(''):'';
- const cs=chars();[...$('parts').children].forEach((b,i)=>b.textContent='「'+R[i].map(j=>cs[j]).join('')+'」だけコピー');
- $('undo').disabled=$('reset').disabled=!undo.length;$('copy').disabled=!G.length}
-function build(){undo=[];$('sv').textContent=$('size').value;$('own').hidden=!!$('pre').value;$('emo').hidden=$('br').hidden=s.mode!=='emoji';if(s.mode!=='emoji')brush=1;
- for(const k of['mode','per'])for(const b of $(k).children)b.setAttribute('aria-pressed',b.dataset.v===s[k]);
- G=chars().map(c=>glyph(c,+$('size').value));draw();keep()}
-function keep(){try{localStorage.setItem('aa-maker',JSON.stringify(save()))}catch{}}
-const look=()=>{$('own').hidden=!!$('pre').value;draw();keep()};
-for(const i of['txt','size','thr','font'])$(i).addEventListener('input',build);
-for(const i of['pre','a','b'])$(i).addEventListener('input',look);
-for(const k of['mode','per'])$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s[k]=b.dataset.v;for(const o of $(k).children)o.setAttribute('aria-pressed',o===b);$('emo').hidden=$('br').hidden=s.mode!=='emoji';if(s.mode!=='emoji'){brush=1;[...$('br').children].forEach((o,i)=>o.setAttribute('aria-pressed',!i))}look()});
-$('cv').addEventListener('click',e=>{const{c,n,R}=geo,y=Math.floor(e.offsetY/c),q=Math.floor(e.offsetX/c),i=R[Math.floor(y/(n+1))]?.[Math.floor(q/(n+1))],r=y%(n+1),k=q%(n+1);
- if(i===undefined||r>=n||k>=n)return;const old=G[i][r][k];G[i][r][k]=old===brush?0:brush;undo.push([i,r,k,old]);draw()});
-$('br').innerHTML=['文字色','消す',...PAL].map((t,i)=>`<button data-v="${[1,0][i]??i}" aria-pressed="${!i}">${t}</button>`).join('');
+ const k=8,N=n*k,m=Math.max(r-l,b-t)+1,ox=(l+r+1-m)/2,oy=(t+b+1-m)/2,P=[],at=new Int32Array(N*N).fill(-1);
+ for(let y=0;y<N;y++)for(let q=0;q<N;q++){const X=Math.floor(ox+(q+.5)*m/N),Y=Math.floor(oy+(y+.5)*m/N);
+  if(X<0||Y<0||X>=W||Y>=W)continue;const o=(Y*W+X)*4;if(d[o+3]<128)continue;at[y*N+q]=P.length;P.push(lab(d[o],d[o+1],d[o+2]))}
+ // 似た色をまとめる(グラデーションのまだらを防ぐ)
+ const D=(p,q)=>((p[0]-q[0])**2*.8+(p[1]-q[1])**2*2+(p[2]-q[2])**2*2);
+ const far=P.map(()=>1e9);let K=[P.reduce((s,p)=>[s[0]+p[0],s[1]+p[1],s[2]+p[2]],[0,0,0]).map(v=>v/P.length)];
+ while(K.length<9){const c=K[K.length-1];let bi=0;P.forEach((p,i)=>{far[i]=Math.min(far[i],D(p,c));if(far[i]>far[bi])bi=i});if(far[bi]<.018)break;K.push(P[bi])}
+ const own=new Uint8Array(P.length);let num;
+ for(let it=0;it<6;it++){const s=K.map(()=>[0,0,0,0]);P.forEach((p,i)=>{let bd=1e9,bk=0;K.forEach((c,j)=>{const e=D(p,c);if(e<bd){bd=e;bk=j}});own[i]=bk;const u=s[bk];u[0]+=p[0];u[1]+=p[1];u[2]+=p[2];u[3]++});
+  num=s.map(u=>u[3]);K=s.map((u,j)=>u[3]?[u[0]/u[3],u[1]/u[3],u[2]/u[3]]:K[j])}
+ const col=K.map(near),area=Array(12).fill(0);let warm=0;col.forEach((c,j)=>{if(c>1&&c<5)warm+=num[j]/P.length});
+ // 顔の目や口のこげ茶は、黒のほうが見やすい
+ col.forEach((c,j)=>{if(c===8&&warm>.6&&K[j][0]<.56&&num[j]/P.length<.15)col[j]=BLACK});
+ col.forEach((c,j)=>area[c]+=num[j]/P.length);
+ // 目や口など小さい部品ほど残りやすくする
+ const wt=area.map(a=>a>.004?Math.min(1.9,(.35/a)**.22):.6);
+ let same=0,all=0;
+ for(let y=0;y<N;y++)for(let q=0;q<N/2;q++){const a=at[y*N+q],e=at[y*N+N-1-q];if(a<0&&e<0)continue;all++;if(a>=0&&e>=0&&col[own[a]]===col[own[e]])same++}
+ const sym=same/all>.93;
+ for(let y=0;y<n;y++)for(let q=0;q<n;q++){const v=Array(12).fill(0);let sum=0;
+  const add=qq=>{for(let i=0;i<k;i++)for(let j=0;j<k;j++){const p=at[(y*k+i)*N+qq*k+j];if(p>=0){sum++;v[col[own[p]]]+=wt[col[own[p]]]}}};
+  add(q);if(sym)add(n-1-q);
+  if(sum>=k*k*(sym?.9:.45))g[y][q]=v.indexOf(Math.max(...v))}
+ // 1マスだけの色ムラを周りに合わせる(黒と白は部品なので残す)
+ const o=g.map(w=>[...w]),nb=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
+ for(let y=0;y<n;y++)for(let q=0;q<n;q++){const z=o[y][q];if(!z||z===BLACK||z===WHITE||area[z]<.06&&![3,4].includes(z))continue;
+  const c={};nb.forEach(([i,j])=>{const u=o[y+i]?.[q+j];if(u)c[u]=(c[u]||0)+1});if(c[z])continue;const e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(e&&e[1]>=4)g[y][q]=+e[0]}
+ return g.map((w,y)=>w.map((z,q)=>z===WHITE&&nb.slice(0,4).some(([i,j])=>!g[y+i]?.[q+j])?EDGE:z))}
+// よく使う顔は14マス専用の手描きドット(左半分だけ書いて左右反転) k黒 w白 r赤 b青
+const HW=[3,5,6,6,7,7,7,7,7,7,6,6,5,3],INK={k:BLACK,w:WHITE,r:2,b:6},
+ GRIN={8:'..kkkkk',9:'..kwwww',10:'...kkrr',11:'....kkk'},ARCH={4:'...kk..',5:'..k..k.'},
+ DOT={'😀':{4:'....k..',5:'....k..',6:'....k..',...GRIN},'😄':{...ARCH,...GRIN},
+ '😂':{...ARCH,6:'bb.....',7:'bbb....',8:'bbkkkkk',9:'bbkwwww',10:'.b.kkrr',11:'....kkk'},
+ '😭':{4:'.kkkkk.',5:'..bb...',6:'..bb...',7:'..bb...',8:'..bb.kk',9:'..bbkkk',10:'..bbkrr',11:'..bb.kk',12:'..bb...'},
+ '😍':{3:'.rr.rr.',4:'.rrrrr.',5:'.rrrrr.',6:'..rrr..',7:'...r...',...GRIN},
+ '🥺':{2:'....kk.',3:'..kk...',5:'..kkkk.',6:'..kwwk.',7:'..kwkk.',8:'..kkkk.',10:'.....kk',11:'....k..'},
+ '😡':{4:'..kk...',5:'...kkk.',6:'...kk..',7:'...kk..',10:'.....kk',11:'....k..'},
+ '😊':{4:'...kk..',5:'..k..k.',7:'.rr....',8:'.rr....',9:'...k...',10:'....kkk'},
+ '😎':{4:'kkkkkkk',5:'.kwkkkk',6:'.kkkkk.',7:'..kkk..',9:'...k...',10:'....kkk'}};
+// 14文字の行は左右で違う絵、7文字の行は左右反転。'.'は顔の色
+const SQ={4:'..kk...',5:'....k..',6:'..kk...'},TNG={8:'..kkkkk',9:'...krrr',10:'....rrr',11:'....rrr',12:'.....rr'},
+ KISS={8:'......kk......',9:'........k.....',10:'......kk......',11:'........k.....',12:'......kk......'},
+ BASE={'😡':2,'🤬':2,'🥶':6},HALO=[0,0,0,4,5,6,7,7,7,7,6,6,5,3];
+INK.y=4;Object.assign(DOT,{
+ '🤓':{3:'.kkkkk.',4:'.kwwwk.',5:'.kwkwkk',6:'.kwkwk.',7:'.kkkkk.',9:'..k....',10:'...kkkk',11:'.....ww'},
+ '😇':{0:'..bbbbb',1:'.b.....',2:'..bbbbb',6:'...kk..',7:'..k..k.',9:'...k...',10:'....kkk'},
+ '😝':{...SQ,...TNG},
+ '😙':{...ARCH,...KISS},
+ '😚':{...ARCH,...KISS,7:'.rr....',8:'.rr...kk...rr.'},
+ '😜':{4:'..kkk.....kk..',5:'..kwk....k....',6:'..kkk.....kk..',...TNG},
+ '😋':{...ARCH,8:'..k....',9:'...kkkk',10:'........rrr...',11:'........rrr...',12:'.........r....'},
+ '🤪':{2:'..kkkk........',3:'.kwwwwk.......',4:'.kwkkwk..kkk..',5:'.kwkkwk.kwwwk.',6:'.kwwwwk.kwkwk.',7:'..kkkk...kkk..',9:'...kkkk',10:'....krrrk.....',11:'.....rrr......',12:'.....rrr......'},
+ '😣':{...SQ,9:'.....kk',10:'....k..',11:'...k...'},
+ '😖':{2:'...kk..',...SQ,9:'..kk..kk..kk..',10:'.k..kk..kk..k.'},
+ '🥶':{2:'..ww...',4:'...kk..',5:'...kk..',8:'..kkkkk',9:'..kwwkwwkwwk..',10:'..kwwkwwkwwk..',11:'..kkkkk'},
+ '🤬':{3:'..kk...',4:'...kkk.',5:'...kk..',6:'...kk..',8:'kkkkkkk',9:'kwkwkkyykbkbkk',10:'kkwkkkykkkbkkk',11:'kwkwkyykkbkbkk',12:'kkkkkkk'},
+ '😰':{0:'....bbb',1:'..bbbbb',2:'.bbbkbb',3:'.bkkbbb',5:'...kk..',6:'...kk..',8:'.b............',9:'bbb.kkkkkk....',10:'bbbk......k...',11:'.b............'}});
+function dot(c){const f=DOT[c],base=BASE[c]||4;return (c==='😇'?HALO:HW).map((w,y)=>{let l=[...(f[y]||'.......')];if(l.length<14)l=[...l,...l.slice().reverse()];return l.map((k,q)=>k==='.'?(q<7-w||q>6+w?0:base):INK[k])})}
+// 手のドット y肌 n指の線 (肌の色つきの手にも対応)
+const UP=['......yy......','.....yyyy.....','.....yyyy.....','.....yyyy.....','....yyyyy.....','...yyyyyyyyyy.','yyyyyyyyyyyyyy','yyyyyyynnnnnn.','yyyyyyyyyyyyyy','yyyyyyynnnnnn.','yyyyyyyyyyyyyy','yyyyyyynnnnnn.','.yyyyyyyyyyyy.','..yyyyyyyyyy..'],
+ HAND={'👍':UP,'👎':[...UP].reverse(),'🖕':['.....yyy......','.....yyy......','.....yyy......','.....yyy......','.....yyy......','..yynyyynyy...','..yynyyynyynyy','..yynyyynyynyy','yyyynyyynyynyy','yyyyynnnnyynyy','ynnyyyyyyyyyyy','yyynyyyyyyyyyy','.yyyyyyyyyyyy.','..yyyyyyyyyy..']};
+function hand(c){const t=c.codePointAt(2)-0x1F3FB,s=t>=3?8:t===2?3:4,n=s===8?BLACK:8;return HAND[String.fromCodePoint(c.codePointAt(0))].map(w=>[...w].map(k=>k==='y'?s:k==='n'?n:0))}
+function cold(){const g=dot('😄');[[0,12],[1,11],[1,12],[1,13],[2,11],[2,12],[2,13],[3,12]].forEach(([y,q])=>g[y][q]=6);return g}
+const seen={};
+function emoji(c,n){
+ const key=c+n;if(seen[key])return seen[key].map(w=>[...w]);
+ let g;if(n===14&&c==='😅')g=cold();else if(n===14&&HAND[String.fromCodePoint(c.codePointAt(0))])g=hand(c);else if(n===14&&DOT[c])g=dot(c);else{
+ const W=320,v=document.createElement('canvas');v.width=v.height=W;const x=v.getContext('2d',{willReadFrequently:true});
+ x.font='200px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(c,W/2,W/2);
+ g=pixelate(x.getImageData(0,0,W,W).data,W,n)}
+ seen[key]=g;return g.map(w=>[...w])}
+
+function glyph(c,font){
+ if(isEmoji(c))return emoji(c,N);
+ const k=8,S=N*k,v=document.createElement('canvas');v.width=v.height=S;const x=v.getContext('2d',{willReadFrequently:true}),m=font==='m';
+ x.font=`${m?700:500} ${S*.96}px ${m?'"Hiragino Mincho ProN","Noto Serif JP",serif':'"Hiragino Sans","Noto Sans JP",sans-serif'}`;
+ x.textAlign='center';x.textBaseline='middle';x.fillText(c,S/2,S/2+S*.03,S);
+ const d=x.getImageData(0,0,S,S).data,t=.425*k*k*255;
+ return Array.from({length:N},(_,r)=>Array.from({length:N},(_,q)=>{let a=0;for(let i=0;i<k;i++)for(let j=0;j<k;j++)a+=d[((r*k+i)*S+q*k+j)*4+3];return a>t?1:0}))}
+// 作品 {id,text,pair,G:[文字ごとの196マスを1本にした文字列]}
+const pack=g=>g.flat().map(v=>v.toString(12)).join(''),cell=(w,i,r,q)=>parseInt(w.G[i][r*N+q],12);
+const lines=(w,i)=>Array.from({length:N},(_,r)=>Array.from({length:N},(_,q)=>sym(cell(w,i,r,q),i,w.pair)).join('')).join('\n');
+const text=w=>w.G.map((_,i)=>lines(w,i)).join('\n'+w.pair[1].repeat(N)+'\n');
+function draw(cv,w,per,width,only){
+ const ids=only===undefined?w.G.map((_,i)=>i):[only],R=Math.ceil(ids.length/per),cols=per*(N+1)-1,rows=R*(N+1)-1,c=width/cols,d=Math.min(3,devicePixelRatio||1,8000/(rows*c));
+ cv.width=Math.round(width*d);cv.height=Math.round(rows*c*d);cv.style.width=width+'px';cv.style.height='auto';
+ const x=cv.getContext('2d');x.scale(d,d);x.textAlign='center';x.textBaseline='middle';x.font=c*.8+'px sans-serif';
+ for(let y=0;y<rows;y++)for(let q=0;q<cols;q++){const i=ids[Math.floor(y/(N+1))*per+Math.floor(q/(N+1))],r=y%(N+1),k=q%(N+1);
+  const s=i!==undefined&&r<N&&k<N?sym(cell(w,i,r,k),i,w.pair):w.pair[1];
+  if(HEX[s]){const g=Math.max(.3,c*.05);x.fillStyle=HEX[s];x.fillRect(q*c+g,y*c+g,c-2*g,c-2*g)}else{x.fillStyle='#888';x.fillText(s,q*c+c/2,y*c+c/2+c*.05)}}}
+let all=[],stack=[],ci=0,brush=1,undo=[],made=null;
+const KEY='aa-list',FORM='aa-form',F=['txt','pre','a','b','font'];
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{}};
+const form=()=>Object.fromEntries(F.map(i=>[i,$(i).value])),setForm=o=>{if(o)F.forEach(i=>{if(typeof o[i]==='string')$(i).value=o[i]})};
+const pair=()=>$('pre').value?$('pre').value.split(' '):[chars($('a').value)[0]||'⬛',chars($('b').value)[0]||'⬜'];
+const cur=()=>all.find(w=>w.id===stack[stack.length-1]);
+const wide=()=>Math.min(600,document.documentElement.clientWidth)-64;
+// 入力欄の上の顔: 画面が変わるたびに前と違うものを出す
+const FACES=[...'😀😄😂😭😍🥺😡😊😎'];let fi=-1;
+function face(){let f;do f=Math.floor(Math.random()*FACES.length);while(f===fi);fi=f;draw($('live'),{G:[pack(dot(FACES[f]))],pair:['⬛','⬜']},1,300);$('live').setAttribute('aria-label',FACES[f])}
+function live(){$('own').hidden=!!$('pre').value;$('make').disabled=!chars($('txt').value).length;
+ store(FORM,form())}
+function show(){
+ const w=cur();$('home').hidden=!!w;$('done').hidden=!w;past();if(!w){stack=[];made=null;live();return}
+ const n=w.G.length;$('name').textContent='「'+w.text+'」';$('art').setAttribute('aria-label',w.text+'のAA');
+ draw($('art'),w,1,Math.min(280,wide()));
+ $('note').textContent=n>1?`全部で${n}文字。上の枠を動かすと続きが見えます。`:'';
+ edit()}
+function edit(){const w=cur(),cs=chars(w.text);ci=Math.min(ci,w.G.length-1);
+ $('pick').replaceChildren(...cs.map((c,i)=>{const b=document.createElement('button');b.textContent=c;b.setAttribute('aria-pressed',i===ci);b.onclick=()=>{ci=i;edit()};return b}));
+ draw($('big'),w,1,Math.min(336,wide()),ci);$('undo').disabled=!undo.length}
+function past(){$('past').hidden=!all.length||!!cur()&&cur().id!==made;
+ $('old').replaceChildren(...all.map(w=>{const r=document.createElement('div'),t=document.createElement('span'),s=document.createElement('button'),c=document.createElement('button');
+  t.textContent=w.text;s.textContent='プレビュー';s.setAttribute('aria-label',w.text+'をプレビュー');c.textContent='コピー';c.className='cp';c.setAttribute('aria-label',w.text+'をコピー');
+  s.onclick=()=>go(()=>{if(cur()?.id!==w.id)stack.push(w.id);reset()});c.onclick=()=>copy(text(w),c,'OK');
+  r.append(t,s,c);return r}))}
+const reset=()=>{$('roll').scrollTop=0;ci=0;undo=[];$('ed').open=false};
+async function copy(t,b,yes='コピーしました'){const o=b.dataset.t??=b.textContent;let ok=true;
+ try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{ok=false}a.remove()}
+ b.textContent=ok?yes:yes==='OK'?'失敗':'コピーできませんでした';clearTimeout(b.t);b.t=setTimeout(()=>b.textContent=o,1600)}
+
+// 画面の切り替え: d=マスが動き出す順番(0〜1) how=動き方。同じものは続けて出ない
+const ease=k=>1-(1-k)**3,rnd=(q,r)=>((q*73+r*151+q*r*31)%97)/97;
+const FX=[
+ {n:'落下',how:'fall',d:(q,r,w,h)=>(1-r/h)*.75+rnd(q,r)*.25,col:(q,r)=>(q*2+r*3)%7},
+ {n:'ななめ',how:'flip',d:(q,r,w,h)=>(q+r)/(w+h),col:(q,r)=>Math.floor((q+r)/2)%7},
+ {n:'うずまき',how:'spin',d:(q,r,w,h)=>{const e=Math.min(q,r,w-1-q,h-1-r),a=(Math.atan2(r-h/2,q-w/2)+Math.PI)/6.283;return Math.min(1,(e+a)/(w/2+1))},col:(q,r,w,h)=>Math.min(q,r,w-1-q,h-1-r)%7},
+ {n:'カーテン',how:'slide',d:q=>(q%4)*.25,col:q=>q%7},
+ {n:'バラバラ',how:'pop',d:rnd,col:(q,r)=>Math.floor(rnd(r,q)*7)},
+ {n:'波紋',how:'pop',d:(q,r,w,h)=>Math.hypot(q-w/2,r-h/2)/Math.hypot(w/2,h/2),col:(q,r,w,h)=>Math.floor(Math.hypot(q-w/2,r-h/2))%7},
+ {n:'ジッパー',how:'side',d:(q,r,w,h)=>r/h,col:(q,r)=>r%7}],TC=['#f44336','#ff9800','#fdd02f','#8bd45c','#2a86e0','#a24fc0','#ffffff'];
+let last=-1,busy=0;
+function go(swap,mark){
+ if(busy)return;const run=to=>{swap();show();if(!cur())face();scrollTo(0,to??0)};
+ document.activeElement?.blur();
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){run(go.to);go.to=null;return}
+ busy=1;let f;do f=Math.floor(Math.random()*FX.length);while(f===last);last=f;const fx=FX[f];
+ const cv=document.createElement('canvas');cv.id='tr';document.body.append(cv);
+ const W=innerWidth,H=innerHeight,D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;const x=cv.getContext('2d');x.scale(D,D);
+ const c=Math.min(W/16,H/18),w=Math.ceil(W/c/2)*2,h=Math.ceil(H/c/2)*2,ox=(W-w*c)/2,oy=(H-h*c)/2,IN=520,HOLD=mark?620:90,OUT=520,S=.35;
+ let t0,sw=0,fin=0;const mid=()=>{if(!sw){sw=1;run(go.to);go.to=null}},end=()=>{if(fin)return;fin=1;mid();cv.remove();busy=0;$(cur()?'back':'make').focus({preventScroll:true})};
+ const tile=(q,r,k,out,lit)=>{ // k:0なし 1で埋まる
+  if(k<=0)return;const X=ox+q*c+c/2,Y=oy+r*c+c/2,e=ease(k);let sx=1,sy=1,dx=0,dy=0,ro=0;
+  if(fx.how==='fall')dy=(out?1:-1)*(1-e)*(H+c);else if(fx.how==='flip')sx=e;else if(fx.how==='spin'){sx=sy=e;ro=(1-e)*3}
+  else if(fx.how==='slide')dy=(q%2?1:-1)*(1-e)*(H+c);else if(fx.how==='side')dx=(r%2?1:-1)*(1-e)*(W+c);else sx=sy=e;
+  x.save();x.translate(X+dx,Y+dy);if(ro)x.rotate(ro);x.scale(sx,sy);
+  x.fillStyle='#06b04f';x.fillRect(-c/2-.5,-c/2-.5,c+1,c+1);
+  const g=mark&&mark[r-(h/2-7)]?.[q-(w/2-7)];
+  x.fillStyle=mark?(g&&lit>((q*7+r*11)%14)/14?g:'#1fbf64'):TC[fx.col(q,r,w,h)];const z=c*.86;x.beginPath();x.roundRect?x.roundRect(-z/2,-z/2,z,z,z*.18):x.rect(-z/2,-z/2,z,z);x.fill();x.restore()};
+ const step=n=>{if(fin)return;t0??=n;const t=n-t0;x.clearRect(0,0,W,H);
+  if(t>=IN)mid();if(t>=IN+HOLD+OUT)return end();
+  const out=t>IN+HOLD,p=out?(t-IN-HOLD)/OUT:Math.min(1,t/IN);
+  for(let r=0;r<h;r++)for(let q=0;q<w;q++){const k=Math.min(1,Math.max(0,(p-Math.min(1,fx.d(q,r,w,h))*(1-S))/S));tile(q,r,out?1-k:k,out,(t-IN)/320)}
+  requestAnimationFrame(step)};
+ requestAnimationFrame(step);setTimeout(end,3000)}
+
+$('home').onsubmit=e=>{e.preventDefault();const cs=chars($('txt').value);if(!cs.length)return;
+ const p=pair(),gs=cs.map(c=>glyph(c,$('font').value)),w={id:Date.now().toString(36)+Math.floor(Math.random()*1e4),text:cs.join(''),pair:p,G:gs.map(pack)};
+ go(()=>{const i=all.findIndex(o=>o.text===w.text&&o.pair.join()===p.join()&&o.G.join()===w.G.join());if(i>=0)all.splice(i,1);all.unshift(w);all=all.slice(0,MAX);store(KEY,all);stack=[made=w.id];reset()},gs[0].map(r=>r.map(v=>{const s=sym(v,0,p);return v?HEX[s]||'#ffe14a':0})))};
+$('back').onclick=()=>go(()=>{stack.pop();reset()});
+$('copy').onclick=e=>copy(text(cur()),e.currentTarget);$('one').onclick=e=>copy(lines(cur(),ci),e.currentTarget);
+const put=(i,k,v)=>{const w=cur();w.G[i]=w.G[i].slice(0,k)+v.toString(12)+w.G[i].slice(k+1);store(KEY,all);draw($('art'),w,1,Math.min(280,wide()));edit()};
+$('big').onclick=e=>{const s=e.currentTarget.clientWidth/N,q=Math.floor(e.offsetX/s),r=Math.floor(e.offsetY/s);if(q<0||r<0||q>=N||r>=N)return;const o=cell(cur(),ci,r,q);undo.push([ci,r*N+q,o]);put(ci,r*N+q,o===brush?0:brush)};
+$('undo').onclick=()=>{const u=undo.pop();if(u){ci=u[0];put(...u)}};
+$('br').innerHTML=['文字色','消す',...PAL].map((t,i)=>`<button data-v="${[1,0][i]??i}" aria-pressed="${!i}"${i<2?' style="font-size:14px"':''}>${t}</button>`).join('');
 $('br').onclick=e=>{const b=e.target.closest('button');if(!b)return;brush=+b.dataset.v;for(const o of $('br').children)o.setAttribute('aria-pressed',o===b)};
-$('undo').onclick=()=>{const u=undo.pop();if(u)G[u[0]][u[1]][u[2]]=u[3]??(G[u[0]][u[1]][u[2]]?0:1);draw()};
-$('reset').onclick=build;
-async function copy(t,b){const old=b.textContent;let ok=true;
- try{await navigator.clipboard.writeText(t)}catch{const o=$('out'),k=o.value;o.value=t;o.focus();o.select();try{ok=document.execCommand('copy')}catch{ok=false}if(ok)o.value=k}
- b.textContent=ok?'コピーしました':'下の文字を長押しでコピーしてください';setTimeout(()=>b.textContent=old,1600)}
-$('copy').onclick=e=>copy($('out').value,e.currentTarget);
-$('parts').onclick=e=>{const b=e.target.closest('button');if(b)copy(text(geo.R[b.dataset.i]),b)};
-try{load(JSON.parse(localStorage.getItem('aa-maker')))}catch{}
-const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({...save(),G,undo}));
-const start=d=>{load(d);build();if(d?.G?.length===G.length&&d.undo){G=d.G;undo=d.undo;draw()}
- let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;draw()}})};
-hot?.ready?hot.ready(start):start(hot?.data);
+F.forEach(i=>$(i).addEventListener('input',live));
+let vw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==vw){vw=innerWidth;show()}});
+const ok=w=>w&&typeof w.text==='string'&&Array.isArray(w.pair)&&Array.isArray(w.G)&&w.G.length&&w.G.every(g=>/^[0-9ab]{196}$/.test(g));
+all=(read(KEY)||[]);all=Array.isArray(all)?all.filter(ok):[];setForm(read(FORM));
+const hot=window.claude?.hot,start=d=>{setForm(d?.form);if(Array.isArray(d?.stack))stack=d.stack.filter(i=>all.some(w=>w.id===i));show();face()};
+hot?.snapshot?.(()=>({form:form(),stack}));hot?.ready?hot.ready(start):start(hot?.data);
 }</script></body></html>
